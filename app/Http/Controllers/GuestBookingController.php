@@ -6,9 +6,11 @@ use App\Models\Reservation;
 use App\Models\Room;
 use App\Models\Setting;
 use App\Models\SiteAnalyticsEvent;
+use App\Services\BookingNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 
@@ -206,11 +208,94 @@ class GuestBookingController extends Controller
             'session_id' => substr(sha1($request->session()->getId()), 0, 40),
         ]);
 
+        if ($validated['confirmation_channel'] === 'email' && ! $directPayEnabled) {
+            return $this->handleEmailChannelSubmit($record, $setting);
+        }
+
         return match ($validated['confirmation_channel']) {
-            'whatsapp' => redirect()->route('room.booking.whatsapp', $record->public_id),
-            'email' => redirect()->route('room.booking.email', $record->public_id),
+            'whatsapp' => redirect()->route('room.booking.confirmation', $record->public_id),
             default => redirect()->route('room.booking.confirmation', $record->public_id),
         };
+    }
+
+    public function emailFailure(string $publicId): View|Response
+    {
+        $booking = Reservation::with('room')->where('public_id', $publicId)->firstOrFail();
+        if ($booking->confirmation_channel !== 'email') {
+            abort(404);
+        }
+
+        $setting = Setting::first();
+        $whatsappAvailable = strlen(preg_replace('/\D+/', '', (string) ($setting->phone ?? ''))) >= 8;
+
+        return $this->spaView(
+            'frontend.room-booking-email-failure',
+            compact('booking', 'setting', 'whatsappAvailable'),
+            'Could not send booking email'
+        );
+    }
+
+    public function retryEmail(Request $request, string $publicId, BookingNotificationService $notifications): RedirectResponse
+    {
+        $booking = Reservation::with('room')->where('public_id', $publicId)->firstOrFail();
+        if ($booking->confirmation_channel !== 'email') {
+            abort(404);
+        }
+
+        $setting = Setting::first();
+
+        try {
+            $notifications->sendHotelNotification($booking, $setting);
+        } catch (\Throwable $e) {
+            Log::warning('Booking hotel notification retry failed', [
+                'reservation_id' => $booking->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return redirect()
+                ->route('room.booking.email.failure', $publicId)
+                ->with('error', 'We still could not reach the hotel by email. Please try again or use WhatsApp.');
+        }
+
+        try {
+            $notifications->sendGuestAcknowledgement($booking, $setting);
+        } catch (\Throwable $e) {
+            Log::warning('Booking guest acknowledgement failed after hotel retry', [
+                'reservation_id' => $booking->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+        return redirect()
+            ->route('room.booking.confirmation', $publicId)
+            ->with('success', 'Your booking was sent to the hotel successfully.');
+    }
+
+    private function handleEmailChannelSubmit(Reservation $record, ?Setting $setting): RedirectResponse
+    {
+        $notifications = app(BookingNotificationService::class);
+
+        try {
+            $notifications->sendHotelNotification($record, $setting);
+        } catch (\Throwable $e) {
+            Log::warning('Booking hotel notification failed', [
+                'reservation_id' => $record->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return redirect()->route('room.booking.email.failure', $record->public_id);
+        }
+
+        try {
+            $notifications->sendGuestAcknowledgement($record, $setting);
+        } catch (\Throwable $e) {
+            Log::warning('Booking guest acknowledgement failed', [
+                'reservation_id' => $record->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+        return redirect()->route('room.booking.confirmation', $record->public_id);
     }
 
     public function confirmation(string $publicId): View|Response
@@ -224,7 +309,7 @@ class GuestBookingController extends Controller
     public function openWhatsapp(Request $request, string $publicId): RedirectResponse
     {
         $booking = Reservation::with('room')->where('public_id', $publicId)->firstOrFail();
-        if ($booking->confirmation_channel !== 'whatsapp') {
+        if (! in_array($booking->confirmation_channel, ['whatsapp', 'email'], true)) {
             abort(404);
         }
 
@@ -236,34 +321,18 @@ class GuestBookingController extends Controller
 
         SiteAnalyticsEvent::create([
             'event_key' => 'booking_whatsapp_open',
-            'properties' => [],
+            'properties' => [
+                'from_channel' => $booking->confirmation_channel,
+            ],
             'session_id' => substr(sha1($request->session()->getId()), 0, 40),
         ]);
 
         return redirect()->away('https://wa.me/'.$digits.'?text='.rawurlencode($booking->message_body));
     }
 
-    public function emailInstructions(Request $request, string $publicId): View|Response
+    public function emailInstructions(Request $request, string $publicId): RedirectResponse
     {
-        $booking = Reservation::with('room')->where('public_id', $publicId)->firstOrFail();
-        if ($booking->confirmation_channel !== 'email') {
-            abort(404);
-        }
-
-        $email = trim((string) (Setting::first()->email ?? ''));
-        if ($email === '') {
-            abort(404, 'Email not configured.');
-        }
-
-        SiteAnalyticsEvent::create([
-            'event_key' => 'booking_email_open',
-            'properties' => [],
-            'session_id' => substr(sha1($request->session()->getId()), 0, 40),
-        ]);
-
-        $subject = 'Room booking — '.(Setting::first()->company ?? 'Hotel');
-
-        return $this->spaView('frontend.room-booking-email', compact('booking', 'email', 'subject'), 'Email booking');
+        return redirect()->route('room.booking.confirmation', $publicId);
     }
 
     public function otaRedirect(string $publicId, string $which): View|Response

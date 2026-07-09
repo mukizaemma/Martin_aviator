@@ -199,6 +199,7 @@
                                         @php
                                             $phoneDigits = preg_replace('/[^\d+]/', '', $r->phone);
                                             $statusClass = match ($r->status) {
+                                                'confirmed' => 'bg-primary',
                                                 'arrived' => 'bg-success',
                                                 'no_show' => 'bg-warning text-dark',
                                                 'canceled' => 'bg-danger',

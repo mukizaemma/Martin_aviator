@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Reservation;
+use App\Services\BookingNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -12,6 +13,7 @@ class GuestReservationController extends Controller
 {
     public const STATUSES = [
         'pending' => 'Pending',
+        'confirmed' => 'Confirmed',
         'arrived' => 'Arrived',
         'no_show' => 'No show',
         'canceled' => 'Canceled',
@@ -54,13 +56,32 @@ class GuestReservationController extends Controller
         ]);
     }
 
-    public function updateStatus(Request $request, Reservation $reservation): RedirectResponse
+    public function updateStatus(Request $request, Reservation $reservation, BookingNotificationService $notifications): RedirectResponse
     {
         $validated = $request->validate([
             'status' => 'required|in:'.implode(',', array_keys(self::STATUSES)),
         ]);
 
-        $reservation->update(['status' => $validated['status']]);
+        $previousStatus = $reservation->status;
+        $newStatus = $validated['status'];
+
+        $reservation->update(['status' => $newStatus]);
+
+        $outcome = $notifications->outcomeForStatus($newStatus);
+        if (
+            $outcome
+            && $reservation->confirmation_channel === 'email'
+            && $previousStatus !== $newStatus
+            && $this->shouldSendOutcomeEmail($previousStatus, $newStatus, $outcome)
+        ) {
+            try {
+                $notifications->sendGuestOutcome($reservation->fresh(['room']), $outcome);
+            } catch (\Throwable $e) {
+                return redirect()
+                    ->back()
+                    ->with('error', 'Status saved, but the guest outcome email could not be sent. Please check mail settings.');
+            }
+        }
 
         return redirect()
             ->back()
@@ -133,5 +154,18 @@ class GuestReservationController extends Controller
         }
 
         return $query;
+    }
+
+    private function shouldSendOutcomeEmail(string $previousStatus, string $newStatus, string $outcome): bool
+    {
+        if ($outcome === 'canceled') {
+            return ! in_array($previousStatus, ['canceled'], true);
+        }
+
+        if ($outcome === 'confirmed') {
+            return in_array($previousStatus, ['pending'], true) && $newStatus === 'confirmed';
+        }
+
+        return false;
     }
 }

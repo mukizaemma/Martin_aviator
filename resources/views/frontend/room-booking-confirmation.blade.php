@@ -6,7 +6,9 @@
     'title' => 'Booking received',
     'subtitle' => $booking->payment_timing === 'pay_direct'
         ? 'Your reservation is saved. Payment will be completed when card processing is active.'
-        : 'Your reservation is saved. Complete the next step to send your request to the hotel.',
+        : ($booking->confirmation_channel === 'email'
+            ? 'Your request was sent to the hotel. We emailed you a confirmation of receipt.'
+            : 'Your reservation is saved. Open WhatsApp to send your request to the hotel.'),
     'pageHeaderSlug' => 'booking',
 ])
 
@@ -16,6 +18,9 @@
             <div class="col-lg-8">
                 @if (session('error'))
                     <div class="alert alert-warning">{{ session('error') }}</div>
+                @endif
+                @if (session('success'))
+                    <div class="alert alert-success">{{ session('success') }}</div>
                 @endif
 
                 <div class="ma-room-booking__summary border rounded-3 p-4 bg-light shadow-sm mb-4">
@@ -56,20 +61,21 @@
 
                 <div class="ma-room-booking__next border rounded-3 p-4 bg-white shadow-sm">
                     @if ($booking->confirmation_channel === 'whatsapp')
-                        <p class="mb-4">Tap below to open WhatsApp with your stay details pre-filled.</p>
+                        <p class="mb-4">Tap below to open WhatsApp with your stay details pre-filled. No email will be sent.</p>
                         <a class="theme-btn" href="{{ route('room.booking.whatsapp', $booking->public_id) }}">
                             <i class="fab fa-whatsapp me-2"></i> Open WhatsApp
                         </a>
                     @elseif ($booking->confirmation_channel === 'email')
-                        <p class="mb-4">Tap below to open your email app with the booking request ready to send.</p>
-                        <a class="theme-btn" href="{{ route('room.booking.email', $booking->public_id) }}">
-                            <i class="far fa-envelope me-2"></i> Open email
-                        </a>
+                        <p class="mb-0">
+                            Your booking was emailed to the hotel and we sent you a receipt at
+                            <strong>{{ $booking->email }}</strong>.
+                            The hotel will confirm your reservation by email.
+                        </p>
                     @else
                         <p class="mb-0">We have recorded your card payment request. The hotel team will confirm your reservation shortly.</p>
                     @endif
                     <hr class="my-4">
-                    <p class="small text-muted mb-0">Reference: <code class="ma-room-booking__ref">{{ $booking->public_id }}</code></p>
+                    <p class="small text-muted mb-0">Reference: <code class="ma-room-booking__ref">#{{ $booking->id }}</code></p>
                 </div>
             </div>
         </div>

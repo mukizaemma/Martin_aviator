@@ -46,6 +46,8 @@ Route::get('/book-room', [GuestBookingController::class, 'create'])->name('room.
 Route::post('/book-room', [GuestBookingController::class, 'store'])->middleware('throttle:25,1')->name('room.booking.store');
 Route::get('/book-room/confirmation/{publicId}', [GuestBookingController::class, 'confirmation'])->name('room.booking.confirmation');
 Route::get('/book-room/open-whatsapp/{publicId}', [GuestBookingController::class, 'openWhatsapp'])->name('room.booking.whatsapp');
+Route::get('/book-room/email-failure/{publicId}', [GuestBookingController::class, 'emailFailure'])->name('room.booking.email.failure');
+Route::post('/book-room/retry-email/{publicId}', [GuestBookingController::class, 'retryEmail'])->middleware('throttle:10,1')->name('room.booking.email.retry');
 Route::get('/book-room/email-instructions/{publicId}', [GuestBookingController::class, 'emailInstructions'])->name('room.booking.email');
 Route::get('/book-room/ota/{publicId}/{which}', [GuestBookingController::class, 'otaRedirect'])->name('room.booking.ota');
 Route::get('/pay/dpo', DirectPayPlaceholderController::class)->name('pay.dpo');
