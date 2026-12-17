@@ -177,7 +177,7 @@
             $('.slider-two-active').slick({
                 infinite: true,
                 arrows: true,
-                dots: false,
+                dots: true,
                 fade: true,
                 autoplay: true,
                 autoplaySpeed: 5000,

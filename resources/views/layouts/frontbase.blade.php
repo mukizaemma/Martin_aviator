@@ -39,6 +39,7 @@
     <!-- Main Style -->
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/brand-martin-aviator.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/ma-refresh.css') }}">
 
 </head>
 <body class="home-one">
@@ -53,29 +54,29 @@
                            <ul class="header-contact-list">
                                @if (! empty($setting->phone ?? null))
                                <li>
-                                   <a href="tel:{{ preg_replace('/[^\d+]/', '', $setting->phone) }}" class="header-contact-link">{{ $setting->phone }}</a>
+                                   <a href="tel:{{ preg_replace('/[^\d+]/', '', $setting->phone) }}" class="header-contact-link"><i class="fas fa-phone-alt" aria-hidden="true"></i> {{ $setting->phone }}</a>
                                </li>
                                @endif
                                @if (! empty($setting->email ?? null))
                                <li>
-                                   <a href="mailto:{{ $setting->email }}" class="header-contact-link">{{ $setting->email }}</a>
+                                   <a href="mailto:{{ $setting->email }}" class="header-contact-link"><i class="fas fa-envelope" aria-hidden="true"></i> <span class="header-contact-text">{{ $setting->email }}</span></a>
                                </li>
                                @endif
                            </ul>
                        </div>
                        <p class="header-airport-tagline">
-                           2 minutes walk from the Kigali international airport exit gate.
+                           <i class="fas fa-plane-departure" aria-hidden="true"></i> 2 minutes walk from the Kigali international airport exit gate.
                        </p>
                        <div class="header-social-inline">
                            <div class="social-style-two">
                                @if (! empty($setting->facebook ?? null))
-                               <a href="{{ $setting->facebook }}" target="_blank" rel="noopener noreferrer">Facebook</a>
+                               <a href="{{ $setting->facebook }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
                                @endif
                                @if (! empty($setting->instagram ?? null))
-                               <a href="{{ $setting->instagram }}" target="_blank" rel="noopener noreferrer">Instagram</a>
+                               <a href="{{ $setting->instagram }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
                                @endif
                                @if (! empty($setting->twitter ?? null))
-                               <a href="{{ $setting->twitter }}" target="_blank" rel="noopener noreferrer">Twitter</a>
+                               <a href="{{ $setting->twitter }}" target="_blank" rel="noopener noreferrer" aria-label="Twitter"><i class="fab fa-twitter" aria-hidden="true"></i></a>
                                @endif
                            </div>
                        </div>
@@ -89,7 +90,7 @@
 
                     <div class="header-inner header-inner--balanced rel align-items-center">
                         <div class="logo-outer">
-                            <div class="logo"><a href="{{route('home')}}"><img src="{{ $brandLogo }}" alt="{{ $setting->company ?? 'Martin Aviator Hotel' }}" title="{{ $setting->company ?? '' }}" style="height: 60px !important"></a></div>
+                            <div class="logo"><a href="{{route('home')}}"><img src="{{ $brandLogo }}" alt="{{ $setting->company ?? 'Martin Aviator Hotel' }}" title="{{ $setting->company ?? '' }}" class="ma-brand-logo"></a></div>
                         </div>
 
                         <div class="nav-outer clearfix">
@@ -98,12 +99,12 @@
                                 <div class="navbar-header">
                                    <div class="mobile-logo my-15">
                                        <a href="{{route('home')}}">
-                                            <img src="{{ $brandLogo }}" alt="{{ $setting->company ?? 'Martin Aviator Hotel' }}" title="{{ $setting->company ?? '' }}" style="height: 60px !important">
+                                            <img src="{{ $brandLogo }}" alt="{{ $setting->company ?? 'Martin Aviator Hotel' }}" title="{{ $setting->company ?? '' }}" class="ma-brand-logo">
                                        </a>
                                    </div>
                                    
                                     <!-- Toggle Button -->
-                                    <button type="button" class="navbar-toggle" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
+                                    <button type="button" class="navbar-toggle" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-label="Toggle navigation">
                                         <span class="icon-bar"></span>
                                         <span class="icon-bar"></span>
                                         <span class="icon-bar"></span>
@@ -178,7 +179,7 @@
                     <div class="col-lg-4 col-sm-12">
                         <div class="footer-widget widget_about wow fadeInUp delay-0-2s">
                             <div class="footer-logo mb-25">
-                                <a href="{{route('home')}}"><img src="{{ $brandLogo }}" alt="{{ $setting->company ?? 'Martin Aviator Hotel' }}" style="height: 80px !important"></a>
+                                <a href="{{route('home')}}"><img src="{{ $brandLogo }}" alt="{{ $setting->company ?? 'Martin Aviator Hotel' }}" class="ma-footer-logo"></a>
                             </div>
                             <p>
                                 Close to the airport, designed for international guests — comfort, calm, and a genuine welcome after every journey.
@@ -197,12 +198,22 @@
                     </div>
                     <div class="col-lg-4 col-sm-12">
                         <div class="footer-widget widget_nav_menu wow fadeInUp delay-0-4s">
-                            <h4 class="footer-title">Hotel Facilities</h4>
+                            <h4 class="footer-title">Explore</h4>
+                            <ul class="list-style-one">
+                                <li><a href="{{ route('rooms') }}">Rooms &amp; Apartments</a></li>
+                                <li><a href="{{ route('dining') }}">Bar &amp; Restaurant</a></li>
+                                <li><a href="{{ route('facilities') }}">Hotel Facilities</a></li>
+                                <li><a href="{{ route('gallery') }}">Gallery</a></li>
+                                <li><a href="{{ route('contact') }}">Contact</a></li>
+                            </ul>
+                            @if (isset($facilities) && $facilities->count())
+                            <h4 class="footer-title mt-4">Facilities</h4>
                             <ul class="list-style-one">
                                 @foreach ($facilities as $facility )
                                 <li><a href="{{ route('facilitySingle',['slug'=>$facility->slug]) }}">{{ $facility->title }}</a></li>
                                 @endforeach
                             </ul>
+                            @endif
                         </div>
                     </div>
                     <div class="col-lg-4 col-sm-12">
@@ -225,7 +236,6 @@
                        <div class="col-lg-6 text-lg-end">
                            <ul class="footer-bottom-nav rpb-10">
                                <li><a href="https://iremetech.com" target="_blank">Developed by Ireme Technologies</a></li>
-                               <li><a  target="_blank"></a></li>
 
                            </ul>
                        </div>

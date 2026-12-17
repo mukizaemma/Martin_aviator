@@ -53,9 +53,13 @@
                     @endif>
                     <div class="container">
                         <div class="slider-content-two">
-                            <h1>{{ $slide->heading }}</h1>
-                            {{-- <p>We’re Awards Winning Hotel Agency & we’ve 25+ Years Of Experience</p> --}}
-                            <a href="{{ route('rooms') }}" class="theme-btn">Explore Our Rooms <i class="far fa-angle-right"></i></a>
+                            <span class="ma-hero-eyebrow"><i class="fas fa-plane-arrival" aria-hidden="true"></i> Kigali International Airport</span>
+                            <h1>{{ trim((string) $slide->heading) !== '' ? $slide->heading : ($setting->company ?? 'Martin Aviator Hotel') }}</h1>
+                            <p class="ma-hero-sub">2 minutes walk from the airport exit gate.</p>
+                            <div class="ma-hero-actions">
+                                <a href="{{ route('room.booking') }}" class="theme-btn" data-no-spa>Book Now <i class="far fa-angle-right"></i></a>
+                                <a href="{{ route('rooms') }}" class="theme-btn ma-btn-ghost">Explore Rooms <i class="far fa-angle-right"></i></a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -116,8 +120,8 @@
                     </div>
                 </div>
                 <div class="row g-4 g-lg-4 home-rooms-grid-row justify-content-center">
-                    @foreach ($rooms->take(4) as $room)
-                        <div class="col-md-6 wow fadeInUp delay-0-2s">
+                    @foreach ($rooms->take(6) as $room)
+                        <div class="col-lg-4 col-md-6 wow fadeInUp delay-0-2s">
                             <article class="room-two-item home-room-card h-100 d-flex flex-column">
                                 <div class="image home-room-card__image">
                                     <img
@@ -152,7 +156,7 @@
                         </div>
                     @endforeach
                 </div>
-                @if ($rooms->count() > 4)
+                @if ($rooms->count() > 6)
                     <div class="text-center mt-50 wow fadeInUp delay-0-2s">
                         <a href="{{ route('rooms') }}" class="theme-btn style-three">
                             View all accommodation <i class="far fa-angle-right"></i>
