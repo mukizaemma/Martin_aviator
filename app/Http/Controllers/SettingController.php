@@ -92,6 +92,13 @@ class SettingController extends Controller
                 }
             }
 
+            // Payment methods section (Terms and About pages)
+            $data->payment_heading = $request->input('payment_heading');
+            $data->payment_intro = $request->input('payment_intro');
+            $data->payment_support_text = $request->input('payment_support_text');
+            $data->payment_methods = $this->cleanRows($request->input('payment_methods', []), ['icon', 'label', 'value'], ['label', 'value']);
+            $data->payment_policies = $this->cleanRows($request->input('payment_policies', []), ['icon', 'title', 'text'], ['title', 'text']);
+
             $data->save();
 
             $about = About::first();
@@ -109,6 +116,34 @@ class SettingController extends Controller
         Cache::forget(FrontLayoutComposer::CACHE_KEY_ABOUT);
 
         return redirect()->back()->with('success', 'Settings have been updated successfully.');
+    }
+
+    /**
+     * Keep only the given keys of each submitted row, trimmed, and drop rows
+     * whose content fields are all empty. Unknown icons fall back to the first allowed one.
+     */
+    private function cleanRows($rows, array $keys, array $contentKeys): array
+    {
+        $clean = [];
+        foreach (is_array($rows) ? $rows : [] as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $item = [];
+            foreach ($keys as $key) {
+                $item[$key] = trim((string) ($row[$key] ?? ''));
+            }
+            $hasContent = collect($contentKeys)->contains(fn ($key) => $item[$key] !== '');
+            if (! $hasContent) {
+                continue;
+            }
+            if (isset($item['icon']) && ! array_key_exists($item['icon'], Setting::PAYMENT_ICONS)) {
+                $item['icon'] = array_key_first(Setting::PAYMENT_ICONS);
+            }
+            $clean[] = $item;
+        }
+
+        return $clean;
     }
 
     public function about()

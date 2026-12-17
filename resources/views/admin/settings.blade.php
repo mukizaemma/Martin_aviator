@@ -147,6 +147,9 @@
                                         <li class="nav-item" role="presentation">
                                             <button class="nav-link" id="tab-flexible-stay-btn" data-bs-toggle="tab" data-bs-target="#tab-flexible-stay" type="button" role="tab">Flexible Stay section</button>
                                         </li>
+                                        <li class="nav-item" role="presentation">
+                                            <button class="nav-link" id="tab-payments-btn" data-bs-toggle="tab" data-bs-target="#tab-payments" type="button" role="tab">Payment methods</button>
+                                        </li>
                                     </ul>
 
                                     <div class="tab-content ma-tab-body">
@@ -362,6 +365,68 @@
                                                 </div>
                                             </div>
                                         </div>
+
+                                        {{-- Payment methods --}}
+                                        @php
+                                            $methodFields = [
+                                                'label' => ['Name', 'Bank Account (RWF - Equity)', 'col-md-4'],
+                                                'value' => ['Details', '4032200030584', 'col-md-4'],
+                                            ];
+                                            $policyFields = [
+                                                'title' => ['Title', 'Cancellation Policy', 'col-md-3'],
+                                                'text' => ['Text', 'Free cancellation within 5 days.', 'col-md-5'],
+                                            ];
+                                            $methodRows = old('payment_methods', $data->paymentMethodsList());
+                                            $policyRows = old('payment_policies', $data->paymentPoliciesList());
+                                        @endphp
+                                        <div class="tab-pane fade" id="tab-payments" role="tabpanel">
+                                            <p class="text-muted small mb-4">Controls the “Our Payment Methods” section on the <strong>Terms &amp; conditions</strong> and <strong>About</strong> pages. The phone and email under it come from the Contact tab.</p>
+
+                                            <div class="row g-3 mb-4">
+                                                <div class="col-md-5">
+                                                    <label class="form-label" for="payment_heading">Heading</label>
+                                                    <input type="text" class="form-control" id="payment_heading" name="payment_heading" value="{{ old('payment_heading', $data->payment_heading ?? '') }}" placeholder="{{ \App\Models\Setting::DEFAULT_PAYMENT_HEADING }}">
+                                                </div>
+                                                <div class="col-md-7">
+                                                    <label class="form-label" for="payment_intro">Introduction</label>
+                                                    <input type="text" class="form-control" id="payment_intro" name="payment_intro" value="{{ old('payment_intro', $data->payment_intro ?? '') }}" placeholder="{{ \App\Models\Setting::DEFAULT_PAYMENT_INTRO }}">
+                                                </div>
+                                            </div>
+
+                                            <p class="small text-uppercase fw-bold text-muted mb-2" style="letter-spacing: 0.08em;">Accounts &amp; payment options</p>
+                                            <div class="ma-repeat" data-group="payment_methods" data-next="{{ count($methodRows) }}">
+                                                <div class="ma-repeat-rows">
+                                                    @foreach ($methodRows as $i => $row)
+                                                        @include('admin.includes.payment-row', ['group' => 'payment_methods', 'index' => $i, 'row' => $row, 'fields' => $methodFields])
+                                                    @endforeach
+                                                </div>
+                                                <template>
+                                                    @include('admin.includes.payment-row', ['group' => 'payment_methods', 'index' => '__INDEX__', 'row' => [], 'fields' => $methodFields])
+                                                </template>
+                                                <button type="button" class="btn btn-outline-secondary btn-sm ma-repeat-add"><i class="fas fa-plus me-1"></i>Add payment method</button>
+                                            </div>
+
+                                            <div class="mt-4">
+                                                <label class="form-label" for="payment_support_text">Support line (shown above the phone and email)</label>
+                                                <input type="text" class="form-control" id="payment_support_text" name="payment_support_text" value="{{ old('payment_support_text', $data->payment_support_text ?? '') }}" placeholder="{{ \App\Models\Setting::DEFAULT_PAYMENT_SUPPORT_TEXT }}">
+                                            </div>
+
+                                            <hr class="my-4 opacity-25">
+
+                                            <p class="small text-uppercase fw-bold text-muted mb-2" style="letter-spacing: 0.08em;">Policy cards (shown beside the payment methods)</p>
+                                            <div class="ma-repeat" data-group="payment_policies" data-next="{{ count($policyRows) }}">
+                                                <div class="ma-repeat-rows">
+                                                    @foreach ($policyRows as $i => $row)
+                                                        @include('admin.includes.payment-row', ['group' => 'payment_policies', 'index' => $i, 'row' => $row, 'fields' => $policyFields])
+                                                    @endforeach
+                                                </div>
+                                                <template>
+                                                    @include('admin.includes.payment-row', ['group' => 'payment_policies', 'index' => '__INDEX__', 'row' => [], 'fields' => $policyFields])
+                                                </template>
+                                                <button type="button" class="btn btn-outline-secondary btn-sm ma-repeat-add"><i class="fas fa-plus me-1"></i>Add policy card</button>
+                                            </div>
+                                            <p class="form-text mt-2">Rows left empty are removed when you save.</p>
+                                        </div>
                                     </div>
 
                                     <div class="ma-save-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -405,6 +470,18 @@
         });
         $el.data('sn-init', true);
     }
+
+    // Add / remove rows in the Payment methods tab
+    $(document).on('click', '.ma-repeat-add', function () {
+        var $box = $(this).closest('.ma-repeat');
+        var next = parseInt($box.attr('data-next'), 10) || 0;
+        var html = $box.children('template').html().replace(/__INDEX__/g, next);
+        $box.children('.ma-repeat-rows').append(html);
+        $box.attr('data-next', next + 1);
+    });
+    $(document).on('click', '.ma-repeat-remove', function () {
+        $(this).closest('.ma-repeat-row').remove();
+    });
 
     $(document).ready(function () {
         document.getElementById('tab-about-btn').addEventListener('shown.bs.tab', function () {
