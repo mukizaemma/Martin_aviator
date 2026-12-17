@@ -707,6 +707,137 @@ button:focus-visible {
   }
 }
 
+/* ---------- Footer v3: tighter rhythm + bottom strip ---------- */
+.main-footer.ma-footer {
+  padding-top: 64px;
+}
+
+.ma-footer .footer-title,
+.ma-footer .ma-book-channels h4 {
+  margin-bottom: 1.25rem !important;
+}
+
+.ma-footer .ma-footer__about {
+  line-height: 1.65;
+  max-width: none;
+}
+
+.ma-footer .ma-footer__contact {
+  margin-bottom: 0;
+}
+
+.ma-footer .ma-footer__contact li {
+  margin-bottom: 0.55rem;
+}
+
+.ma-footer .list-style-one li {
+  margin-bottom: 0.5rem !important;
+  line-height: 1.45 !important;
+}
+
+.ma-footer .list-style-one li a {
+  padding: 0.1rem 0;
+}
+
+.ma-footer .ma-book-channels__intro {
+  line-height: 1.55 !important;
+  margin-bottom: 1rem !important;
+}
+
+.ma-footer .ma-book-channels__group.mb-3 {
+  margin-bottom: 0.9rem !important;
+}
+
+/* Strip: Follow us | Reviews | We accept */
+.ma-footer__strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2.5rem;
+  margin-top: 48px;
+  padding: 22px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ma-footer__strip-item {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.ma-footer__strip-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ma-amber);
+}
+
+.ma-footer__strip .social-style-one a {
+  width: 36px;
+  height: 36px;
+}
+
+.ma-footer__reviews {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.ma-footer__reviews a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff !important;
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.ma-footer__reviews a:hover {
+  background: var(--ma-amber);
+  border-color: var(--ma-amber);
+  color: #0a0a0a !important;
+}
+
+.ma-footer__payments-img {
+  height: 38px;
+  width: auto;
+  max-width: 100%;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.ma-footer .ma-footer__bottom {
+  margin-top: 0;
+}
+
+@media (max-width: 991px) {
+  .ma-footer__strip {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 575px) {
+  .ma-footer__strip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.1rem;
+    margin-top: 36px;
+  }
+
+  .ma-footer__payments-img {
+    height: auto;
+    width: 100%;
+    max-width: 300px;
+  }
+}
+
 /* ---------- Floating buttons ---------- */
 .scroll-top {
   border-radius: 50% !important;

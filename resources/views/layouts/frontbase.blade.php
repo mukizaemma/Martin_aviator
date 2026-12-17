@@ -176,7 +176,7 @@
         <footer class="main-footer rel z-1 ma-footer-gold ma-footer">
             <div class="container">
                 <div class="row g-5 ma-footer__grid">
-                    <div class="col-lg-4 col-md-6">
+                    <div class="col-lg-3 col-md-12">
                         <div class="footer-widget widget_about">
                             <h4 class="footer-title">{{ $setting->company ?? 'Martin Aviator Hotel' }}</h4>
                             <p class="ma-footer__about">
@@ -191,20 +191,9 @@
                                 @endif
                                 <li><i class="fas fa-plane-departure" aria-hidden="true"></i> <span>2 minutes walk from Kigali International Airport</span></li>
                             </ul>
-                            <div class="social-style-one">
-                                @if (! empty($setting->facebook ?? null))
-                                <a href="{{ $setting->facebook }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-                                @endif
-                                @if (! empty($setting->instagram ?? null))
-                                <a href="{{ $setting->instagram }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                                @endif
-                                @if (! empty($setting->twitter ?? null))
-                                <a href="{{ $setting->twitter }}" target="_blank" rel="noopener noreferrer" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
-                                @endif
-                            </div>
                         </div>
                     </div>
-                    <div class="col-lg-2 col-md-3 col-6">
+                    <div class="col-lg-2 col-md-6 col-6">
                         <div class="footer-widget widget_nav_menu">
                             <h4 class="footer-title">Explore</h4>
                             <ul class="list-style-one">
@@ -217,7 +206,7 @@
                             </ul>
                         </div>
                     </div>
-                    <div class="col-lg-2 col-md-3 col-6">
+                    <div class="col-lg-3 col-md-6 col-6">
                         <div class="footer-widget widget_nav_menu">
                             <h4 class="footer-title">Facilities</h4>
                             <ul class="list-style-one">
@@ -233,12 +222,46 @@
                     </div>
                     <div class="col-lg-4 col-md-12">
                         <div class="footer-widget ma-footer__book">
-                            @include('frontend.includes.booking-channels-grid', ['compact' => false])
-                            <div class="ma-footer__payments">
-                                <h4 class="footer-title">Payment methods</h4>
-                                <img src="{{ asset('assets/images/payment1.png') }}" alt="Accepted cards and mobile money" class="img-fluid">
-                            </div>
+                            @include('frontend.includes.booking-channels-grid', ['compact' => false, 'showReviews' => false])
                         </div>
+                    </div>
+                </div>
+
+                @php
+                    $tripadvisorUrl = trim((string) ($setting->url_tripadvisor ?? ''));
+                    $googleReviewsUrl = trim((string) ($setting->url_google_business ?? ''));
+                @endphp
+                <div class="ma-footer__strip">
+                    <div class="ma-footer__strip-item">
+                        <span class="ma-footer__strip-label">Follow us</span>
+                        <div class="social-style-one">
+                            @if (! empty($setting->facebook ?? null))
+                            <a href="{{ $setting->facebook }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                            @endif
+                            @if (! empty($setting->instagram ?? null))
+                            <a href="{{ $setting->instagram }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                            @endif
+                            @if (! empty($setting->twitter ?? null))
+                            <a href="{{ $setting->twitter }}" target="_blank" rel="noopener noreferrer" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                            @endif
+                        </div>
+                    </div>
+                    @if ($tripadvisorUrl !== '' || $googleReviewsUrl !== '')
+                    <div class="ma-footer__strip-item">
+                        <span class="ma-footer__strip-label">Reviews</span>
+                        <div class="ma-footer__reviews">
+                            @if ($tripadvisorUrl !== '')
+                            <a href="{{ $tripadvisorUrl }}" target="_blank" rel="noopener noreferrer"><i class="fab fa-tripadvisor" aria-hidden="true"></i> TripAdvisor</a>
+                            @endif
+                            @if ($googleReviewsUrl !== '')
+                            <a href="{{ $googleReviewsUrl }}" target="_blank" rel="noopener noreferrer"><i class="fab fa-google" aria-hidden="true"></i> Google</a>
+                            @endif
+                        </div>
+                    </div>
+                    @endif
+                    <div class="ma-footer__strip-item">
+                        <span class="ma-footer__strip-label">We accept</span>
+                        <img src="{{ asset('assets/images/payment1.png') }}" alt="Accepted cards and mobile money" class="ma-footer__payments-img">
                     </div>
                 </div>
             </div>

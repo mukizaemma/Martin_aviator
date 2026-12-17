@@ -2,6 +2,7 @@
 @php
     $waDigits = preg_replace('/\D+/', '', $setting->phone ?? '');
     $compact = $compact ?? false;
+    $showReviews = $showReviews ?? ! $compact;
 @endphp
 <div class="ma-book-channels" data-no-spa>
     @unless ($compact)
@@ -37,6 +38,7 @@
         </div>
     </div>
 
+    @if (! empty(trim((string) ($setting->url_booking ?? ''))) || ! empty(trim((string) ($setting->url_expedia ?? ''))))
     <div class="ma-book-channels__group">
         <p class="ma-book-channels__group-title fw-semibold mb-2">Book with our trusted booking partners</p>
         <div class="row row-cols-2 g-2 ma-book-channels__list">
@@ -52,8 +54,9 @@
             @endif
         </div>
     </div>
+    @endif
 
-    @if (! $compact && (! empty(trim((string) ($setting->url_tripadvisor ?? ''))) || ! empty(trim((string) ($setting->url_google_business ?? '')))))
+    @if ($showReviews && (! empty(trim((string) ($setting->url_tripadvisor ?? ''))) || ! empty(trim((string) ($setting->url_google_business ?? '')))))
         <div class="mt-4 pt-3 border-top border-secondary border-opacity-25">
             <h4 class="section-title-sm font-weight-bold mb-3">Reviews</h4>
             <div class="row row-cols-2 g-2 ma-book-channels__list">
